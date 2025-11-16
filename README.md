@@ -1,0 +1,1 @@
+# gitlabci-component-injection
