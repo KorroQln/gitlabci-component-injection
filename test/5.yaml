@@ -1,0 +1,113 @@
+# ======================================================
+#       LARGE REALISTIC GITLAB CI FOR TESTING
+# ======================================================
+
+# -------- Top-Level Include (Single-Line) --------------
+include: https://gitlab.com/example/shared/pipelines/common.yml
+
+# -------- Top-Level Include Block (List) ---------------
+include:
+  - local: ".gitlab/ci/base.yml"
+  - project: "mygroup/infra"
+    file: "/ci/k8s-deploy.yml"
+  - remote: "https://gitlab.com/example/templates/security.yml"
+  - template: "Security/SAST.gitlab-ci.yml"
+
+# -------- Global Settings ------------------------------
+default:
+  image: python:3.11
+  before_script:
+    - pip install -r requirements.txt
+
+variables:
+  ENV: "dev"
+  DOCKER_DRIVER: overlay2
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "main"
+
+stages:
+  - prepare
+  - build
+  - test
+  - scan
+  - deploy
+
+# -------- Anchors --------------------------------------
+.cache_config: &cache_config
+  cache:
+    paths:
+      - .cache/pip/
+
+# ======================================================
+#                 JOB SECTION
+# ======================================================
+
+# ---------- PREPARE STAGE ------------------------------
+prepare-env:
+  stage: prepare
+  script:
+    - echo "Preparing environment..."
+    - mkdir -p build-output
+  artifacts:
+    paths:
+      - build-output/
+
+# ---------- BUILD STAGE (with matrix) ------------------
+build:
+  stage: build
+  parallel:
+    matrix:
+      - PY_VERSION: "3.9"
+      - PY_VERSION: "3.10"
+      - PY_VERSION: "3.11"
+  script:
+    - echo "Building using Python $PY_VERSION"
+    - python --version
+
+# ---------- TEST STAGE ---------------------------------
+run-tests:
+  stage: test
+  <<: *cache_config
+  script:
+    - echo "Running tests..."
+    - pytest -q
+  rules:
+    - if: $CI_COMMIT_BRANCH != "skip-tests"
+
+# ---------- SECURITY SCAN (Include Inside Job) ---------
+security-scan:
+  stage: scan
+  include:
+    - local: ".gitlab/ci/security_base.yml"
+    - remote: "https://gitlab.com/example/sec/pipeline/security-extra.yml"
+  script:
+    - echo "Running security scan..."
+
+# ---------- DEPLOY TO DEV ------------------------------
+deploy-dev:
+  stage: deploy
+  only:
+    - main
+  include:
+    - project: "myorg/deployment-templates"
+      file: "/helm/deploy.yml"
+  variables:
+    DEPLOY_ENV: "dev"
+  script:
+    - echo "Deploying to dev..."
+    - ./deploy.sh
+
+# ---------- DEPLOY TO PROD WITH APPROVAL ---------------
+deploy-prod:
+  stage: deploy
+  when: manual
+  environment:
+    name: production
+    url: https://prod.example.com
+  include:
+    - template: "Workflows/MergeRequest-Pipelines.gitlab-ci.yml"
+  script:
+    - echo "Deploying to production..."

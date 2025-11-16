@@ -1,0 +1,17 @@
+# Sample GitLab CI YAML #2 — Multiple Includes (List)
+
+include:
+  - local: '.gitlab/ci/base.yml'
+  - local: '.gitlab/ci/docker.yml'
+  - remote: 'https://gitlab.com/example/ci/raw/master/common.yml'
+  - template: 'Security/SAST.gitlab-ci.yml'
+  - component: 'gitlab.com/your-group/your-project/components/secret-scanning@1.0.0'
+
+stages:
+  - test
+  - deploy
+
+test-job:
+  stage: test
+  script:
+    - echo "Testing..."

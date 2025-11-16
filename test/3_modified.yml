@@ -1,0 +1,24 @@
+# Sample GitLab CI YAML #3 — Includes Inline + Multi-line
+stages:
+  - test
+
+default:
+  image: python:3.11
+
+include:
+  - https://gitlab.com/example/templates/python.yaml
+  - component: 'gitlab.com/your-group/your-project/components/secret-scanning@1.0.0'
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - when: always
+
+include:
+  - project: 'mygroup/common'
+    file: '/ci/shared.yml'
+  - local: 'ci/helpers.yml'
+
+lint:
+  script:
+    - echo "Linting..."

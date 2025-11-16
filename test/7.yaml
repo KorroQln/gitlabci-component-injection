@@ -1,0 +1,16 @@
+# Sample GitLab CI with flow-style include (No test stage)
+# Author: Test
+
+stages: [build, deploy]
+
+include: ["ci/common.yml", "ci/security.yml"]
+
+build-job:
+  stage: build
+  script:
+    - echo "Building..."
+
+deploy-job:
+  stage: deploy
+  script:
+    - echo "Deploying..."

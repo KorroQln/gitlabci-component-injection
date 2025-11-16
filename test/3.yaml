@@ -1,0 +1,20 @@
+# Sample GitLab CI YAML #3 — Includes Inline + Multi-line
+
+default:
+  image: python:3.11
+
+include: https://gitlab.com/example/templates/python.yaml
+
+workflow:
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - when: always
+
+include:
+  - project: 'mygroup/common'
+    file: '/ci/shared.yml'
+  - local: 'ci/helpers.yml'
+
+lint:
+  script:
+    - echo "Linting..."

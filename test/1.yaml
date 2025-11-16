@@ -1,0 +1,12 @@
+# Simple Project Include
+
+stages:
+  - build
+  - test
+
+include: local-ci/common.yml
+
+build-job:
+  stage: build
+  script:
+    - echo "Building..."

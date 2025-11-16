@@ -1,0 +1,24 @@
+# Sample GitLab CI with flow-style include
+# Author: Test
+
+stages: [build, test, deploy]
+
+include:
+  - ci/common.yml
+  - ci/security.yml
+  - component: 'gitlab.com/your-group/your-project/components/secret-scanning@1.0.0'
+
+build-job:
+  stage: build
+  script:
+    - echo "Building..."
+
+test-job:
+  stage: test
+  script:
+    - echo "Testing..."
+
+deploy-job:
+  stage: deploy
+  script:
+    - echo "Deploying..."

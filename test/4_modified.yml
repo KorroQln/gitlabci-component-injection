@@ -1,0 +1,15 @@
+# Sample GitLab CI YAML #4 — Nested Include Under a Job
+include:
+  - component: 'gitlab.com/your-group/your-project/components/secret-scanning@1.0.0'
+
+stages:
+  - verify
+  - test
+
+validate:
+  stage: verify
+  include:
+    - local: 'ci/common.yml'
+    - local: 'ci/security.yml'
+  script:
+    - echo "Validating..."
